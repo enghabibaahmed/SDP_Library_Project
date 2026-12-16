@@ -1,0 +1,442 @@
+@startuml CampusLibraryUML
+left to right direction
+skinparam linetype polyline
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam classFontColor #FFFFFF
+skinparam classStereotypeFontColor #E2E8F0
+skinparam classAttributeFontColor #0F172A
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #475569
+skinparam classBorderThickness 1.5
+skinparam packageBackgroundColor transparent
+skinparam packageBorderColor #94A3B8
+skinparam packageBorderStyle dashed
+skinparam packageFontColor #1E293B
+skinparam arrowColor #334155
+skinparam arrowThickness 1.3
+hide empty members
+
+' Pattern Group Header Colors:
+' MVC & Domain: #1E3A5F (Deep Navy)
+' Facade:       #0F766E (Dark Teal)
+' Strategy:     #166534 (Forest Green)
+' State:        #881337 (Burgundy)
+' Observer:     #9A3412 (Burnt Amber)
+' Iterator:     #334155 (Charcoal)
+
+package "MVC Presentation & Entry" {
+  class AppMain <<Entry Point>> #FFFFFF;header:1E3A5F {
+    + main(args: String[]): void
+  }
+
+  class CampusLibraryController <<Controller>> #FFFFFF;header:1E3A5F {
+    - circulationDesk: CirculationDesk
+    - view: LibraryConsoleUI
+    - historyLogger: ActivityHistoryLogger
+    - alertService: PatronAlertService
+    + showBanner(title: String, subtitle: String): void
+    + startSection(title: String): void
+    + handleRegisterPatron(patron: Patron): void
+    + handleAddResource(resource: LibraryResource): void
+    + handleSetLoanPolicy(strategy: LoanRuleStrategy): void
+    + handleCheckout(patronId: String, resourceCode: String, date: LocalDate): void
+    + handleReturn(resourceCode: String, date: LocalDate): void
+    + handlePlaceHold(patronId: String, resourceCode: String, date: LocalDate): void
+    + handleCancelHold(patronId: String, resourceCode: String): void
+    + showAllPatrons(): void
+    + showFullCatalog(): void
+    + showAvailableCatalog(): void
+    + showCatalogByCategory(category: ResourceCategory): void
+    + showCatalogByAuthor(authorKeyword: String): void
+    + showSearchResults(keyword: String): void
+    + showActiveLoans(): void
+    + showActiveHolds(): void
+    + handleUnsubscribeAlerts(): void
+    + handleResubscribeAlerts(): void
+    + handleDuplicateObserverTest(subject: CatalogSubject): void
+    + showActivityLogSummary(): void
+    - flushAlerts(): void
+  }
+
+  class LibraryConsoleUI <<View>> #FFFFFF;header:1E3A5F {
+    + renderBanner(title: String, subtitle: String): void
+    + renderSectionHeader(stepTitle: String): void
+    + renderSuccess(message: String): void
+    + renderInfo(message: String): void
+    + renderError(actionLabel: String, reason: String): void
+    + renderPatrons(patrons: List<Patron>): void
+    + renderCatalog(heading: String, resources: List<LibraryResource>): void
+    + renderCheckoutReceipt(record: CheckoutRecord): void
+    + renderActiveLoans(loans: List<CheckoutRecord>): void
+    + renderActiveHolds(holds: List<HoldRequest>): void
+    + renderAlerts(alerts: List<String>): void
+    + renderActivityLog(entries: List<String>): void
+    - truncate(text: String, maxLength: int): String
+  }
+}
+
+package "Facade Pattern (Group Y)" {
+  class CirculationDesk <<Facade>> #FFFFFF;header:0F766E {
+    - repository: LibraryCatalogRepository
+    - policyEngine: LoanPolicyEngine
+    - eventPublisher: CatalogEventPublisher
+    + registerPatron(patron: Patron): void
+    + addResource(resource: LibraryResource): void
+    + setLoanPolicy(strategy: LoanRuleStrategy): void
+    + selectPolicyForRole(role: PatronRole): void
+    + describeActivePolicy(): String
+    + checkoutResource(patronId: String, code: String, date: LocalDate): CheckoutRecord
+    + returnResource(code: String, date: LocalDate): CheckoutRecord
+    + placeHold(patronId: String, code: String, date: LocalDate): HoldRequest
+    + cancelHold(patronId: String, code: String): void
+    + listAllResources(): List<LibraryResource>
+    + listAvailableResources(): List<LibraryResource>
+    + listResourcesByCategory(category: ResourceCategory): List<LibraryResource>
+    + listResourcesByAuthor(authorKeyword: String): List<LibraryResource>
+    + searchCatalog(keyword: String): List<LibraryResource>
+    + listActiveLoans(): List<CheckoutRecord>
+    + listActiveHolds(): List<HoldRequest>
+    + listPatrons(): List<Patron>
+    - collectFromIterator(iterator: ResourceIterator): List<LibraryResource>
+    - requirePatron(patronId: String): Patron
+    - requireResource(resourceCode: String): LibraryResource
+  }
+}
+
+package "Core Model & Repository (MVC Model)" {
+  class LibraryCatalogRepository <<Model / Aggregate>> #FFFFFF;header:1E3A5F {
+    - resources: List<LibraryResource>
+    - patrons: List<Patron>
+    - checkoutRecords: List<CheckoutRecord>
+    - holdRequests: List<HoldRequest>
+    - loanSequence: int
+    - holdSequence: int
+    + addResource(resource: LibraryResource): void
+    + findResourceByCode(code: String): LibraryResource
+    + getAllResources(): List<LibraryResource>
+    + searchResources(keyword: String): List<LibraryResource>
+    + registerPatron(patron: Patron): void
+    + findPatronById(patronId: String): Patron
+    + getAllPatrons(): List<Patron>
+    + nextLoanId(): String
+    + peekNextHoldId(): String
+    + recordCheckout(record: CheckoutRecord): void
+    + findActiveCheckoutForResource(code: String): CheckoutRecord
+    + getActiveCheckoutsByPatron(patronId: String): List<CheckoutRecord>
+    + getAllActiveCheckouts(): List<CheckoutRecord>
+    + getAllCheckoutRecords(): List<CheckoutRecord>
+    + recordHold(holdRequest: HoldRequest): void
+    + deactivateHold(patronId: String, code: String): void
+    + getActiveHolds(): List<HoldRequest>
+    + createAvailableIterator(): ResourceIterator
+    + createCategoryIterator(category: ResourceCategory): ResourceIterator
+    + createAuthorIterator(authorKeyword: String): ResourceIterator
+  }
+
+  class Patron <<Model>> #FFFFFF;header:1E3A5F {
+    - patronId: String
+    - fullName: String
+    - role: PatronRole
+    + getPatronId(): String
+    + getFullName(): String
+    + getRole(): PatronRole
+    + toString(): String
+  }
+
+  enum PatronRole <<enumeration>> #FFFFFF;header:1E3A5F {
+    STUDENT
+    FACULTY
+  }
+
+  enum ResourceCategory <<enumeration>> #FFFFFF;header:1E3A5F {
+    BOOK
+    JOURNAL
+    MEDIA
+  }
+
+  class CheckoutRecord <<Model>> #FFFFFF;header:1E3A5F {
+    - recordId: String
+    - patronId: String
+    - resourceCode: String
+    - checkoutDate: LocalDate
+    - dueDate: LocalDate
+    - returnDate: LocalDate
+    - appliedPolicyName: String
+    - dailyFineRate: double
+    + getRecordId(): String
+    + getPatronId(): String
+    + getResourceCode(): String
+    + getCheckoutDate(): LocalDate
+    + getDueDate(): LocalDate
+    + getReturnDate(): LocalDate
+    + getAppliedPolicyName(): String
+    + getDailyFineRate(): double
+    + isActive(): boolean
+    + markReturned(returnDate: LocalDate): void
+  }
+
+  class HoldRequest <<Model>> #FFFFFF;header:1E3A5F {
+    - holdId: String
+    - patronId: String
+    - resourceCode: String
+    - requestedDate: LocalDate
+    - active: boolean
+    + getHoldId(): String
+    + getPatronId(): String
+    + getResourceCode(): String
+    + getRequestedDate(): LocalDate
+    + isActive(): boolean
+    + deactivate(): void
+  }
+}
+
+package "Strategy Pattern (Compulsory)" {
+  class LoanPolicyEngine <<Strategy Context>> #FFFFFF;header:166534 {
+    - loanRuleStrategy: LoanRuleStrategy
+    + setLoanRuleStrategy(strategy: LoanRuleStrategy): void
+    - requireStrategyConfigured(): void
+    + validateLoanEligibility(patron: Patron, activeLoans: int): void
+    + calculateDueDate(checkoutDate: LocalDate): LocalDate
+    + getAppliedPolicyName(): String
+    + getAppliedDailyFineRate(): double
+    + getAppliedPolicySummary(): String
+  }
+
+  interface LoanRuleStrategy <<Strategy>> #FFFFFF;header:166534 {
+    + getPolicyName(): String
+    + getMaxActiveLoans(): int
+    + getLoanDurationDays(): int
+    + getDailyFineRate(): double
+    + isEligible(currentActiveLoans: int): boolean
+  }
+
+  class StudentLoanRule <<ConcreteStrategy>> #FFFFFF;header:166534 {
+    - MAX_ACTIVE_LOANS: int = 2
+    - LOAN_DURATION_DAYS: int = 14
+    - DAILY_FINE_RATE: double = 1.50
+    + getPolicyName(): String
+    + getMaxActiveLoans(): int
+    + getLoanDurationDays(): int
+    + getDailyFineRate(): double
+    + isEligible(currentActiveLoans: int): boolean
+  }
+
+  class FacultyLoanRule <<ConcreteStrategy>> #FFFFFF;header:166534 {
+    - MAX_ACTIVE_LOANS: int = 5
+    - LOAN_DURATION_DAYS: int = 30
+    - DAILY_FINE_RATE: double = 0.50
+    + getPolicyName(): String
+    + getMaxActiveLoans(): int
+    + getLoanDurationDays(): int
+    + getDailyFineRate(): double
+    + isEligible(currentActiveLoans: int): boolean
+  }
+}
+
+package "State Pattern (Group X #1)" {
+  class LibraryResource <<State Context / Model>> #FFFFFF;header:881337 {
+    - resourceCode: String
+    - title: String
+    - author: String
+    - category: ResourceCategory
+    - currentState: ResourceState
+    - holdQueue: Deque<HoldRequest>
+    - currentBorrowerId: String
+    - reservedForPatronId: String
+    + checkout(patronId: String): void
+    + returnResource(): void
+    + placeHold(request: HoldRequest): void
+    + cancelHold(patronId: String): void
+    ~ setState(nextState: ResourceState): void
+    ~ assignBorrower(patronId: String): void
+    ~ clearBorrower(): void
+    ~ assignHoldShelfPatron(patronId: String): void
+    ~ clearHoldShelfPatron(): void
+    ~ enqueueHold(request: HoldRequest): void
+    ~ removeHoldForPatron(patronId: String): boolean
+    ~ pollNextHold(): HoldRequest
+    ~ hasQueuedHolds(): boolean
+    + getResourceCode(): String
+    + getTitle(): String
+    + getAuthor(): String
+    + getCategory(): ResourceCategory
+    + getStatusLabel(): String
+    + isAvailable(): boolean
+    + getCurrentBorrowerId(): String
+    + getReservedForPatronId(): String
+    + getHoldQueueSnapshot(): List<HoldRequest>
+  }
+
+  interface ResourceState <<State>> #FFFFFF;header:881337 {
+    + checkout(patronId: String): void
+    + returnResource(): void
+    + placeHold(request: HoldRequest): void
+    + cancelHold(patronId: String): void
+    + getStatusName(): String
+    + isAvailable(): boolean
+  }
+
+  class OnShelfState <<ConcreteState>> #FFFFFF;header:881337 {
+    - resource: LibraryResource
+    + checkout(patronId: String): void
+    + returnResource(): void
+    + placeHold(request: HoldRequest): void
+    + cancelHold(patronId: String): void
+    + getStatusName(): String
+    + isAvailable(): boolean
+  }
+
+  class CheckedOutState <<ConcreteState>> #FFFFFF;header:881337 {
+    - resource: LibraryResource
+    + checkout(patronId: String): void
+    + returnResource(): void
+    + placeHold(request: HoldRequest): void
+    + cancelHold(patronId: String): void
+    + getStatusName(): String
+    + isAvailable(): boolean
+  }
+
+  class OnHoldState <<ConcreteState>> #FFFFFF;header:881337 {
+    - resource: LibraryResource
+    + checkout(patronId: String): void
+    + returnResource(): void
+    + placeHold(request: HoldRequest): void
+    + cancelHold(patronId: String): void
+    + getStatusName(): String
+    + isAvailable(): boolean
+  }
+}
+
+package "Observer Pattern (Compulsory)" {
+  interface CatalogSubject <<Subject>> #FFFFFF;header:9A3412 {
+    + registerObserver(observer: CatalogEventListener): void
+    + removeObserver(observer: CatalogEventListener): void
+    + notifyObservers(): void
+  }
+
+  class CatalogEventPublisher <<ConcreteSubject>> #FFFFFF;header:9A3412 {
+    - observers: List<CatalogEventListener>
+    - latestEventType: String
+    - latestResourceCode: String
+    - latestPatronId: String
+    - latestMessage: String
+    - latestTimestamp: LocalDateTime
+    + registerObserver(observer: CatalogEventListener): void
+    + removeObserver(observer: CatalogEventListener): void
+    + notifyObservers(): void
+    + publishEvent(type: String, code: String, patronId: String, msg: String): void
+    + getObserverCount(): int
+    + getLatestEventType(): String
+    + getLatestResourceCode(): String
+    + getLatestPatronId(): String
+    + getLatestMessage(): String
+    + getLatestTimestamp(): LocalDateTime
+  }
+
+  interface CatalogEventListener <<Observer>> #FFFFFF;header:9A3412 {
+    + update(type: String, code: String, patronId: String, msg: String, ts: LocalDateTime): void
+  }
+
+  class ActivityHistoryLogger <<ConcreteObserver>> #FFFFFF;header:9A3412 {
+    - subject: CatalogSubject
+    - entries: List<String>
+    + subscribe(): void
+    + unsubscribe(): void
+    + update(type: String, code: String, patronId: String, msg: String, ts: LocalDateTime): void
+    + getEntries(): List<String>
+  }
+
+  class PatronAlertService <<ConcreteObserver>> #FFFFFF;header:9A3412 {
+    - subject: CatalogSubject
+    - allAlerts: List<String>
+    - pendingAlerts: List<String>
+    + subscribe(): void
+    + unsubscribe(): void
+    + update(type: String, code: String, patronId: String, msg: String, ts: LocalDateTime): void
+    + drainPendingAlerts(): List<String>
+    + getAllAlerts(): List<String>
+  }
+}
+
+package "Iterator Pattern (Group X #2)" {
+  interface ResourceIterator <<Iterator>> #FFFFFF;header:334155 {
+    + hasNext(): boolean
+    + next(): LibraryResource
+  }
+
+  class AvailableResourceIterator <<ConcreteIterator>> #FFFFFF;header:334155 {
+    - items: LibraryResource[]
+    - cursor: int
+    - advanceToNextAvailable(): void
+    + hasNext(): boolean
+    + next(): LibraryResource
+  }
+
+  class CategoryFilterIterator <<ConcreteIterator>> #FFFFFF;header:334155 {
+    - items: LibraryResource[]
+    - targetCategory: ResourceCategory
+    - cursor: int
+    - advanceToNextCategoryMatch(): void
+    + hasNext(): boolean
+    + next(): LibraryResource
+  }
+
+  class AuthorFilterIterator <<ConcreteIterator>> #FFFFFF;header:334155 {
+    - items: LibraryResource[]
+    - authorKeywordLower: String
+    - cursor: int
+    - advanceToNextAuthorMatch(): void
+    + hasNext(): boolean
+    + next(): LibraryResource
+  }
+}
+
+' Relationships
+AppMain ..> CampusLibraryController : wires & runs
+CampusLibraryController "1" --> "1" CirculationDesk : delegates
+CampusLibraryController "1" --> "1" LibraryConsoleUI : renders via
+CampusLibraryController "1" --> "1" ActivityHistoryLogger : reads audit log
+CampusLibraryController "1" --> "1" PatronAlertService : drains alerts
+
+CirculationDesk "1" --> "1" LibraryCatalogRepository : queries/persists
+CirculationDesk "1" --> "1" LoanPolicyEngine : enforces policy
+CirculationDesk "1" --> "1" CatalogEventPublisher : publishes events
+CirculationDesk ..> ResourceIterator : iterates
+
+LibraryCatalogRepository "1" *-- "0..*" LibraryResource : stores
+LibraryCatalogRepository "1" *-- "0..*" Patron : stores
+LibraryCatalogRepository "1" *-- "0..*" CheckoutRecord : stores
+LibraryCatalogRepository "1" *-- "0..*" HoldRequest : stores
+LibraryCatalogRepository ..> ResourceIterator : creates
+
+Patron "1" --> "1" PatronRole : role
+LibraryResource "1" --> "1" ResourceCategory : category
+LibraryResource "1" o-- "0..*" HoldRequest : holdQueue
+
+LoanPolicyEngine "1" o-- "0..1" LoanRuleStrategy : strategy
+StudentLoanRule ..|> LoanRuleStrategy
+FacultyLoanRule ..|> LoanRuleStrategy
+
+LibraryResource "1" *-- "1" ResourceState : currentState
+OnShelfState ..|> ResourceState
+CheckedOutState ..|> ResourceState
+OnHoldState ..|> ResourceState
+OnShelfState --> "1" LibraryResource : context
+CheckedOutState --> "1" LibraryResource : context
+OnHoldState --> "1" LibraryResource : context
+
+CatalogEventPublisher ..|> CatalogSubject
+CatalogEventPublisher "1" o-- "0..*" CatalogEventListener : observers
+ActivityHistoryLogger ..|> CatalogEventListener
+PatronAlertService ..|> CatalogEventListener
+ActivityHistoryLogger --> "1" CatalogSubject : subject
+PatronAlertService --> "1" CatalogSubject : subject
+
+AvailableResourceIterator ..|> ResourceIterator
+CategoryFilterIterator ..|> ResourceIterator
+AuthorFilterIterator ..|> ResourceIterator
+@enduml
