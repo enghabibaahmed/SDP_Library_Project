@@ -1,8 +1,10 @@
+import java.time.LocalDateTime;
+
 public interface CatalogEventListener {
-    public void update(
+    void update(
             String eventType,
             String resourceCode,
             String patronId,
             String message,
-            java.time.LocalDateTime timestamp);
+            LocalDateTime timestamp);
 }
