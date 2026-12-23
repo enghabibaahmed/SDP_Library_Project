@@ -1,6 +1,8 @@
+package campuslibrary;
+
 import java.time.LocalDateTime;
 
-public interface CatalogEventListener {
+public interface CatalogObserver {
     void update(
             String eventType,
             String resourceCode,
