@@ -1,12 +1,13 @@
+package campuslibrary;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-// This observer filters for events that belong to a patron and prepares notifications for the UI w/out printing direct.
-public class PatronAlertService implements CatalogEventListener {
+public class PatronAlertService implements CatalogObserver {
     private final CatalogSubject subject;
-    private final List<String> allAlerts; // full history
+    private final List<String> allAlerts;
     private final List<String> pendingAlerts;
 
     public PatronAlertService(CatalogSubject subject) {
@@ -19,6 +20,14 @@ public class PatronAlertService implements CatalogEventListener {
         this.subject.registerObserver(this);
     }
 
+    public void subscribe() {
+        subject.registerObserver(this);
+    }
+
+    public void unsubscribe() {
+        subject.removeObserver(this);
+    }
+
     @Override
     public void update(
             String eventType,
@@ -26,8 +35,9 @@ public class PatronAlertService implements CatalogEventListener {
             String patronId,
             String message,
             LocalDateTime timestamp) {
-        // Must be patron related event
-        if (patronId == null || patronId.trim().isEmpty()) return;
+        if (patronId == null || patronId.trim().isEmpty()) {
+            return;
+        }
         String notice;
         if ("HOLD_READY".equals(eventType)) {
             notice = "ALERT -> Patron " + patronId + ": Your hold on " + resourceCode
@@ -51,23 +61,13 @@ public class PatronAlertService implements CatalogEventListener {
         pendingAlerts.add(notice);
     }
 
-    // Returns a list of pending alerts for the patron. This list is cleared after retrieval.
     public List<String> drainPendingAlerts() {
         List<String> drained = new ArrayList<>(pendingAlerts);
         pendingAlerts.clear();
         return drained;
     }
 
-    // give a read-only view of all alerts
     public List<String> getAllAlerts() {
         return Collections.unmodifiableList(allAlerts);
-    }
-
-    // options to subscribe or unsubscribe
-    public void subscribe() {
-        subject.registerObserver(this);
-    }
-    public void unsubscribe() {
-        subject.removeObserver(this);
     }
 }

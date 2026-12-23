@@ -29,20 +29,17 @@ hide empty members
 ' Iterator:     #334155 (Charcoal)
 
 package "MVC Presentation & Entry" {
-  class AppMain <<Entry Point>> #FFFFFF;header:1E3A5F {
+  class Main <<Entry Point>> #FFFFFF;header:1E3A5F {
     + main(args: String[]): void
   }
 
   class CampusLibraryController <<Controller>> #FFFFFF;header:1E3A5F {
-    - circulationDesk: CirculationDesk
-    - view: LibraryConsoleUI
-    - historyLogger: ActivityHistoryLogger
-    - alertService: PatronAlertService
+    - model: LibraryModel
+    - view: LibraryView
     + showBanner(title: String, subtitle: String): void
     + startSection(title: String): void
     + handleRegisterPatron(patron: Patron): void
     + handleAddResource(resource: LibraryResource): void
-    + handleSetLoanPolicy(strategy: LoanRuleStrategy): void
     + handleCheckout(patronId: String, resourceCode: String, date: LocalDate): void
     + handleReturn(resourceCode: String, date: LocalDate): void
     + handlePlaceHold(patronId: String, resourceCode: String, date: LocalDate): void
@@ -55,14 +52,34 @@ package "MVC Presentation & Entry" {
     + showSearchResults(keyword: String): void
     + showActiveLoans(): void
     + showActiveHolds(): void
-    + handleUnsubscribeAlerts(): void
-    + handleResubscribeAlerts(): void
-    + handleDuplicateObserverTest(subject: CatalogSubject): void
     + showActivityLogSummary(): void
     - flushAlerts(): void
   }
 
-  class LibraryConsoleUI <<View>> #FFFFFF;header:1E3A5F {
+  class LibraryModel <<Model>> #FFFFFF;header:1E3A5F {
+    - circulationDesk: CirculationDesk
+    - historyLogger: ActivityHistoryLogger
+    - alertService: PatronAlertService
+    + registerPatron(patron: Patron): void
+    + addResource(resource: LibraryResource): void
+    + checkoutResource(patronId: String, code: String, date: LocalDate): CheckoutRecord
+    + returnResource(code: String, date: LocalDate): CheckoutRecord
+    + placeHold(patronId: String, code: String, date: LocalDate): HoldRequest
+    + cancelHold(patronId: String, code: String): void
+    + listPatrons(): List<Patron>
+    + listAllResources(): List<LibraryResource>
+    + listAvailableResources(): List<LibraryResource>
+    + listResourcesByCategory(category: ResourceCategory): List<LibraryResource>
+    + listResourcesByAuthor(authorKeyword: String): List<LibraryResource>
+    + searchCatalog(keyword: String): List<LibraryResource>
+    + listActiveLoans(): List<CheckoutRecord>
+    + listActiveHolds(): List<HoldRequest>
+    + getNewAlerts(): List<String>
+    + getActivityLog(): List<String>
+    + getTotalAlertCount(): int
+  }
+
+  class LibraryView <<View>> #FFFFFF;header:1E3A5F {
     + renderBanner(title: String, subtitle: String): void
     + renderSectionHeader(stepTitle: String): void
     + renderSuccess(message: String): void
@@ -79,20 +96,18 @@ package "MVC Presentation & Entry" {
   }
 }
 
-package "Facade Pattern (Group Y)" {
+package "Facade Pattern (Additional)" {
   class CirculationDesk <<Facade>> #FFFFFF;header:0F766E {
     - repository: LibraryCatalogRepository
     - policyEngine: LoanPolicyEngine
     - eventPublisher: CatalogEventPublisher
     + registerPatron(patron: Patron): void
     + addResource(resource: LibraryResource): void
-    + setLoanPolicy(strategy: LoanRuleStrategy): void
-    + selectPolicyForRole(role: PatronRole): void
-    + describeActivePolicy(): String
     + checkoutResource(patronId: String, code: String, date: LocalDate): CheckoutRecord
     + returnResource(code: String, date: LocalDate): CheckoutRecord
     + placeHold(patronId: String, code: String, date: LocalDate): HoldRequest
     + cancelHold(patronId: String, code: String): void
+    - createLoanRuleFor(role: PatronRole): LoanRuleStrategy
     + listAllResources(): List<LibraryResource>
     + listAvailableResources(): List<LibraryResource>
     + listResourcesByCategory(category: ResourceCategory): List<LibraryResource>
@@ -166,7 +181,6 @@ package "Core Model & Repository (MVC Model)" {
     - dueDate: LocalDate
     - returnDate: LocalDate
     - appliedPolicyName: String
-    - dailyFineRate: double
     + getRecordId(): String
     + getPatronId(): String
     + getResourceCode(): String
@@ -174,7 +188,6 @@ package "Core Model & Repository (MVC Model)" {
     + getDueDate(): LocalDate
     + getReturnDate(): LocalDate
     + getAppliedPolicyName(): String
-    + getDailyFineRate(): double
     + isActive(): boolean
     + markReturned(returnDate: LocalDate): void
   }
@@ -202,15 +215,12 @@ package "Strategy Pattern (Compulsory)" {
     + validateLoanEligibility(patron: Patron, activeLoans: int): void
     + calculateDueDate(checkoutDate: LocalDate): LocalDate
     + getAppliedPolicyName(): String
-    + getAppliedDailyFineRate(): double
-    + getAppliedPolicySummary(): String
   }
 
   interface LoanRuleStrategy <<Strategy>> #FFFFFF;header:166534 {
     + getPolicyName(): String
     + getMaxActiveLoans(): int
     + getLoanDurationDays(): int
-    + getDailyFineRate(): double
     + isEligible(currentActiveLoans: int): boolean
   }
 
@@ -221,7 +231,6 @@ package "Strategy Pattern (Compulsory)" {
     + getPolicyName(): String
     + getMaxActiveLoans(): int
     + getLoanDurationDays(): int
-    + getDailyFineRate(): double
     + isEligible(currentActiveLoans: int): boolean
   }
 
@@ -232,12 +241,11 @@ package "Strategy Pattern (Compulsory)" {
     + getPolicyName(): String
     + getMaxActiveLoans(): int
     + getLoanDurationDays(): int
-    + getDailyFineRate(): double
     + isEligible(currentActiveLoans: int): boolean
   }
 }
 
-package "State Pattern (Group X #1)" {
+package "State Pattern (Additional)" {
   class LibraryResource <<State Context / Model>> #FFFFFF;header:881337 {
     - resourceCode: String
     - title: String
@@ -313,20 +321,20 @@ package "State Pattern (Group X #1)" {
 
 package "Observer Pattern (Compulsory)" {
   interface CatalogSubject <<Subject>> #FFFFFF;header:9A3412 {
-    + registerObserver(observer: CatalogEventListener): void
-    + removeObserver(observer: CatalogEventListener): void
+    + registerObserver(observer: CatalogObserver): void
+    + removeObserver(observer: CatalogObserver): void
     + notifyObservers(): void
   }
 
   class CatalogEventPublisher <<ConcreteSubject>> #FFFFFF;header:9A3412 {
-    - observers: List<CatalogEventListener>
+    - observers: List<CatalogObserver>
     - latestEventType: String
     - latestResourceCode: String
     - latestPatronId: String
     - latestMessage: String
     - latestTimestamp: LocalDateTime
-    + registerObserver(observer: CatalogEventListener): void
-    + removeObserver(observer: CatalogEventListener): void
+    + registerObserver(observer: CatalogObserver): void
+    + removeObserver(observer: CatalogObserver): void
     + notifyObservers(): void
     + publishEvent(type: String, code: String, patronId: String, msg: String): void
     + getObserverCount(): int
@@ -337,7 +345,7 @@ package "Observer Pattern (Compulsory)" {
     + getLatestTimestamp(): LocalDateTime
   }
 
-  interface CatalogEventListener <<Observer>> #FFFFFF;header:9A3412 {
+  interface CatalogObserver <<Observer>> #FFFFFF;header:9A3412 {
     + update(type: String, code: String, patronId: String, msg: String, ts: LocalDateTime): void
   }
 
@@ -362,7 +370,7 @@ package "Observer Pattern (Compulsory)" {
   }
 }
 
-package "Iterator Pattern (Group X #2)" {
+package "Iterator Pattern (Additional)" {
   interface ResourceIterator <<Iterator>> #FFFFFF;header:334155 {
     + hasNext(): boolean
     + next(): LibraryResource
@@ -396,11 +404,13 @@ package "Iterator Pattern (Group X #2)" {
 }
 
 ' Relationships
-AppMain ..> CampusLibraryController : wires & runs
-CampusLibraryController "1" --> "1" CirculationDesk : delegates
-CampusLibraryController "1" --> "1" LibraryConsoleUI : renders via
-CampusLibraryController "1" --> "1" ActivityHistoryLogger : reads audit log
-CampusLibraryController "1" --> "1" PatronAlertService : drains alerts
+Main ..> CampusLibraryController : wires & runs
+CampusLibraryController "1" --> "1" LibraryModel : asks
+CampusLibraryController "1" --> "1" LibraryView : renders via
+LibraryModel "1" --> "1" CirculationDesk : delegates
+LibraryModel "1" --> "1" ActivityHistoryLogger : reads audit log
+LibraryModel "1" --> "1" PatronAlertService : reads alerts
+CirculationDesk ..> LoanRuleStrategy : creates by role
 
 CirculationDesk "1" --> "1" LibraryCatalogRepository : queries/persists
 CirculationDesk "1" --> "1" LoanPolicyEngine : enforces policy
@@ -430,9 +440,9 @@ CheckedOutState --> "1" LibraryResource : context
 OnHoldState --> "1" LibraryResource : context
 
 CatalogEventPublisher ..|> CatalogSubject
-CatalogEventPublisher "1" o-- "0..*" CatalogEventListener : observers
-ActivityHistoryLogger ..|> CatalogEventListener
-PatronAlertService ..|> CatalogEventListener
+CatalogEventPublisher "1" o-- "0..*" CatalogObserver : observers
+ActivityHistoryLogger ..|> CatalogObserver
+PatronAlertService ..|> CatalogObserver
 ActivityHistoryLogger --> "1" CatalogSubject : subject
 PatronAlertService --> "1" CatalogSubject : subject
 
