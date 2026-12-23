@@ -12,11 +12,11 @@
 
 | # | Name | Student ID | Primary Responsibility |
 |---|---|---|---|
-| 1 | Esraa Refaee | 2300115 | MVC Architecture (`LibraryView`, `CampusLibraryController`, `LibraryCatalogRepository`) & Integration |
-| 2 | Habiba Rajo Ali | 2300114 | Strategy Pattern (`LoanPolicyEngine`, `LoanRuleStrategy`, `StudentLoanRule`, `FacultyLoanRule`) |
-| 3 | Somaia Ahmed Mohamed | 2300283 | State Pattern (`LibraryResource`, `ResourceState`, `OnShelfState`, `CheckedOutState`, `OnHoldState`) & UML Design |
-| 4 | Doaa Mohamed | 2300390 | Observer Pattern (`CatalogSubject`, `CatalogEventPublisher`, `CatalogObserver`, `ActivityHistoryLogger`, `PatronAlertService`) |
-| 5 | Habiba Ahmed Hashem | 2300086 | Iterator Pattern (`ResourceIterator`, `AvailableResourceIterator`, `CategoryFilterIterator`, `AuthorFilterIterator`) & Facade (`CirculationDesk`) |
+| 1 | Habiba Ahmed Hashem | 2300086 | MVC Architecture (`LibraryView`, `LibraryModel`, `CampusLibraryController`, `LibraryCatalogRepository`) & Integration |
+| 2 | Somaia Ahmed Mohamed | 2300283 | Strategy Pattern (`LoanPolicyEngine`, `LoanRuleStrategy`, `StudentLoanRule`, `FacultyLoanRule`) & policy tests |
+| 3 | Doaa Mohamed | 2300390 | State Pattern (`LibraryResource`, `ResourceState`, `OnShelfState`, `CheckedOutState`, `OnHoldState`) & Combined UML Design |
+| 4 | Esraa Refaee | 2300115 | Observer Pattern (`CatalogSubject`, `CatalogEventPublisher`, `CatalogObserver`, `ActivityHistoryLogger`, `PatronAlertService`) |
+| 5 | Habiba Rajo Ali | 2300114 | Iterator Pattern (`ResourceIterator`, `AvailableResourceIterator`, `CategoryFilterIterator`, `AuthorFilterIterator`), Facade (`CirculationDesk`) & the `Main` demo |
 
 ---
 
@@ -26,7 +26,7 @@ This Java console application models a university library circulation service us
 
 ### Design Pattern Summary (6 Patterns)
 
-| # | Pattern | Requirement Category | Concrete Roles & Classes (`package campuslibrary`) | Problem Solved |
+| # | Pattern | Requirement Category | Concrete Roles & Classes (sub-packages of `campuslibrary`) | Problem Solved |
 |---|---|---|---|---|
 | 1 | **MVC** | Compulsory | **Model:** `LibraryModel` (delegates to the `CirculationDesk` Facade), `LibraryCatalogRepository`, `LibraryResource`, `Patron`, `PatronRole`, `ResourceCategory`, `CheckoutRecord`, `HoldRequest`<br>**View:** `LibraryView`<br>**Controller:** `CampusLibraryController` | The Controller talks only to `LibraryModel` and `LibraryView` (as in Lab 06); all Model and Observer classes are print-free (`System.out` exists only in `LibraryView`). |
 | 2 | **Strategy** | Compulsory | **Context:** `LoanPolicyEngine`<br>**Strategy:** `LoanRuleStrategy`<br>**ConcreteStrategies:** `StudentLoanRule`, `FacultyLoanRule` | Interchangeable borrowing policies (loan duration, max active loans). On each checkout the Facade picks the strategy from the patron's role and passes it to `setLoanRuleStrategy(...)`; the Context has no strategy getter and no conditionals on the concrete strategy. |
@@ -39,40 +39,52 @@ This Java console application models a university library circulation service us
 
 ## Project Structure
 
+Each design pattern has its own folder (package) under `src/campuslibrary/`: `mvc` (`model`, `view`, `controller`), `strategy`, `observer`, `state`, `iterator` and `facade`. `Main` stays in `campuslibrary`.
+
 ```text
 .
 ├── README.md
+├── .gitignore
 ├── src/
 │   └── campuslibrary/
-│       ├── ActivityHistoryLogger.java
-│       ├── AuthorFilterIterator.java
-│       ├── AvailableResourceIterator.java
-│       ├── CampusLibraryController.java
-│       ├── CatalogObserver.java
-│       ├── CatalogEventPublisher.java
-│       ├── CatalogSubject.java
-│       ├── CategoryFilterIterator.java
-│       ├── CheckedOutState.java
-│       ├── CheckoutRecord.java
-│       ├── CirculationDesk.java
-│       ├── FacultyLoanRule.java
-│       ├── HoldRequest.java
-│       ├── LibraryCatalogRepository.java
-│       ├── LibraryModel.java
-│       ├── LibraryView.java
-│       ├── LibraryResource.java
-│       ├── LoanPolicyEngine.java
-│       ├── LoanRuleStrategy.java
-│       ├── Main.java
-│       ├── OnHoldState.java
-│       ├── OnShelfState.java
-│       ├── Patron.java
-│       ├── PatronAlertService.java
-│       ├── PatronRole.java
-│       ├── ResourceCategory.java
-│       ├── ResourceIterator.java
-│       ├── ResourceState.java
-│       └── StudentLoanRule.java
+│       ├── facade/
+│       │   └── CirculationDesk.java
+│       ├── iterator/
+│       │   ├── AuthorFilterIterator.java
+│       │   ├── AvailableResourceIterator.java
+│       │   ├── CategoryFilterIterator.java
+│       │   └── ResourceIterator.java
+│       ├── mvc/
+│       │   ├── controller/
+│       │   │   └── CampusLibraryController.java
+│       │   ├── model/
+│       │   │   ├── CheckoutRecord.java
+│       │   │   ├── HoldRequest.java
+│       │   │   ├── LibraryCatalogRepository.java
+│       │   │   ├── LibraryModel.java
+│       │   │   ├── Patron.java
+│       │   │   ├── PatronRole.java
+│       │   │   └── ResourceCategory.java
+│       │   └── view/
+│       │       └── LibraryView.java
+│       ├── observer/
+│       │   ├── ActivityHistoryLogger.java
+│       │   ├── CatalogEventPublisher.java
+│       │   ├── CatalogObserver.java
+│       │   ├── CatalogSubject.java
+│       │   └── PatronAlertService.java
+│       ├── state/
+│       │   ├── CheckedOutState.java
+│       │   ├── LibraryResource.java
+│       │   ├── OnHoldState.java
+│       │   ├── OnShelfState.java
+│       │   └── ResourceState.java
+│       ├── strategy/
+│       │   ├── FacultyLoanRule.java
+│       │   ├── LoanPolicyEngine.java
+│       │   ├── LoanRuleStrategy.java
+│       │   └── StudentLoanRule.java
+│       └── Main.java
 └── uml/
     ├── campus_library_uml.png
     └── campus_library_uml.puml
@@ -88,9 +100,9 @@ This Java console application models a university library circulation service us
 ### Option A — Command Line (PowerShell / Terminal)
 
 ```powershell
-# Compile all source files into the out/ directory
+# Compile all source files (including the sub-folders) into the out/ directory
 New-Item -ItemType Directory -Force -Path out | Out-Null
-javac -d out src/campuslibrary/*.java
+javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
 
 # Run the reproducible scenario walkthrough
 java -cp out campuslibrary.Main
@@ -100,7 +112,7 @@ On macOS/Linux:
 
 ```bash
 mkdir -p out
-javac -d out src/campuslibrary/*.java
+javac -d out $(find src -name "*.java")
 java -cp out campuslibrary.Main
 ```
 

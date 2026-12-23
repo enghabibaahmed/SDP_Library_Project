@@ -1,5 +1,21 @@
 package campuslibrary;
 
+import campuslibrary.facade.CirculationDesk;
+import campuslibrary.mvc.controller.CampusLibraryController;
+import campuslibrary.mvc.model.LibraryCatalogRepository;
+import campuslibrary.mvc.model.LibraryModel;
+import campuslibrary.mvc.model.Patron;
+import campuslibrary.mvc.model.PatronRole;
+import campuslibrary.mvc.model.ResourceCategory;
+import campuslibrary.mvc.view.LibraryView;
+import campuslibrary.observer.ActivityHistoryLogger;
+import campuslibrary.observer.CatalogEventPublisher;
+import campuslibrary.observer.PatronAlertService;
+import campuslibrary.state.LibraryResource;
+import campuslibrary.strategy.FacultyLoanRule;
+import campuslibrary.strategy.LoanPolicyEngine;
+import campuslibrary.strategy.StudentLoanRule;
+
 import java.time.LocalDate;
 
 public class Main {
