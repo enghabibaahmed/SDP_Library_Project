@@ -1,34 +1,77 @@
 @startuml CampusLibraryUML
-left to right direction
 skinparam linetype polyline
+skinparam dpi 170
 skinparam backgroundColor #F8FAFC
 skinparam shadowing false
-skinparam roundcorner 6
-skinparam defaultFontName Arial
-skinparam defaultFontSize 11
-skinparam classFontColor #FFFFFF
-skinparam classStereotypeFontColor #E2E8F0
+skinparam roundcorner 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 12
+skinparam nodesep 45
+skinparam ranksep 110
 skinparam classAttributeFontColor #0F172A
+skinparam classAttributeFontName Helvetica
 skinparam classBackgroundColor #FFFFFF
 skinparam classBorderColor #475569
 skinparam classBorderThickness 1.5
+skinparam classFontName Helvetica
+skinparam classFontStyle bold
 skinparam packageBackgroundColor transparent
-skinparam packageBorderColor #94A3B8
+skinparam packageBorderThickness 1
 skinparam packageBorderStyle dashed
-skinparam packageFontColor #1E293B
+skinparam packageFontName Helvetica
+skinparam packageFontStyle bold
 skinparam arrowColor #334155
-skinparam arrowThickness 1.3
+skinparam arrowThickness 1.4
+skinparam arrowFontName Helvetica
+skinparam arrowFontSize 11
+skinparam arrowFontColor #0F172A
+skinparam titleFontSize 20
+hide circle
+skinparam classAttributeIconSize 0
 hide empty members
 
-' Pattern Group Header Colors:
-' MVC & Domain: #1E3A5F (Deep Navy)
-' Facade:       #0F766E (Dark Teal)
-' Strategy:     #166534 (Forest Green)
-' State:        #881337 (Burgundy)
-' Observer:     #9A3412 (Burnt Amber)
-' Iterator:     #334155 (Charcoal)
+skinparam classFontColor<<ConcreteIterator>> #FFFFFF
+skinparam classStereotypeFontColor<<ConcreteIterator>> #E2E8F0
+skinparam classFontColor<<ConcreteObserver>> #FFFFFF
+skinparam classStereotypeFontColor<<ConcreteObserver>> #E2E8F0
+skinparam classFontColor<<ConcreteState>> #FFFFFF
+skinparam classStereotypeFontColor<<ConcreteState>> #E2E8F0
+skinparam classFontColor<<ConcreteStrategy>> #FFFFFF
+skinparam classStereotypeFontColor<<ConcreteStrategy>> #E2E8F0
+skinparam classFontColor<<ConcreteSubject>> #FFFFFF
+skinparam classStereotypeFontColor<<ConcreteSubject>> #E2E8F0
+skinparam classFontColor<<Controller>> #FFFFFF
+skinparam classStereotypeFontColor<<Controller>> #E2E8F0
+skinparam classFontColor<<Entry Point>> #FFFFFF
+skinparam classStereotypeFontColor<<Entry Point>> #E2E8F0
+skinparam classFontColor<<Facade>> #FFFFFF
+skinparam classStereotypeFontColor<<Facade>> #E2E8F0
+skinparam classFontColor<<Iterator>> #FFFFFF
+skinparam classStereotypeFontColor<<Iterator>> #E2E8F0
+skinparam classFontColor<<Model>> #FFFFFF
+skinparam classStereotypeFontColor<<Model>> #E2E8F0
+skinparam classFontColor<<Model / Aggregate>> #FFFFFF
+skinparam classStereotypeFontColor<<Model / Aggregate>> #E2E8F0
+skinparam classFontColor<<Observer>> #FFFFFF
+skinparam classStereotypeFontColor<<Observer>> #E2E8F0
+skinparam classFontColor<<State>> #FFFFFF
+skinparam classStereotypeFontColor<<State>> #E2E8F0
+skinparam classFontColor<<State Context / Model>> #FFFFFF
+skinparam classStereotypeFontColor<<State Context / Model>> #E2E8F0
+skinparam classFontColor<<Strategy>> #FFFFFF
+skinparam classStereotypeFontColor<<Strategy>> #E2E8F0
+skinparam classFontColor<<Strategy Context>> #FFFFFF
+skinparam classStereotypeFontColor<<Strategy Context>> #E2E8F0
+skinparam classFontColor<<Subject>> #FFFFFF
+skinparam classStereotypeFontColor<<Subject>> #E2E8F0
+skinparam classFontColor<<View>> #FFFFFF
+skinparam classStereotypeFontColor<<View>> #E2E8F0
+skinparam classFontColor<<enumeration>> #FFFFFF
+skinparam classStereotypeFontColor<<enumeration>> #E2E8F0
 
-package "MVC Presentation & Entry" {
+title Smart Campus Library Services - Combined UML Class Diagram (Scenario A)
+
+package "MVC Presentation & Entry" #F8FAFC;line:1E3A5F;line.dashed;text:1E3A5F {
   class Main <<Entry Point>> #FFFFFF;header:1E3A5F {
     + main(args: String[]): void
   }
@@ -96,7 +139,7 @@ package "MVC Presentation & Entry" {
   }
 }
 
-package "Facade Pattern (Additional)" {
+package "Facade Pattern (Additional)" #F8FAFC;line:0F766E;line.dashed;text:0F766E {
   class CirculationDesk <<Facade>> #FFFFFF;header:0F766E {
     - repository: LibraryCatalogRepository
     - policyEngine: LoanPolicyEngine
@@ -122,7 +165,7 @@ package "Facade Pattern (Additional)" {
   }
 }
 
-package "Core Model & Repository (MVC Model)" {
+package "Core Model & Repository (MVC Model)" #F8FAFC;line:1E3A5F;line.dashed;text:1E3A5F {
   class LibraryCatalogRepository <<Model / Aggregate>> #FFFFFF;header:1E3A5F {
     - resources: List<LibraryResource>
     - patrons: List<Patron>
@@ -207,7 +250,7 @@ package "Core Model & Repository (MVC Model)" {
   }
 }
 
-package "Strategy Pattern (Compulsory)" {
+package "Strategy Pattern (Compulsory)" #F8FAFC;line:166534;line.dashed;text:166534 {
   class LoanPolicyEngine <<Strategy Context>> #FFFFFF;header:166534 {
     - loanRuleStrategy: LoanRuleStrategy
     + setLoanRuleStrategy(strategy: LoanRuleStrategy): void
@@ -227,7 +270,6 @@ package "Strategy Pattern (Compulsory)" {
   class StudentLoanRule <<ConcreteStrategy>> #FFFFFF;header:166534 {
     - MAX_ACTIVE_LOANS: int = 2
     - LOAN_DURATION_DAYS: int = 14
-    - DAILY_FINE_RATE: double = 1.50
     + getPolicyName(): String
     + getMaxActiveLoans(): int
     + getLoanDurationDays(): int
@@ -237,7 +279,6 @@ package "Strategy Pattern (Compulsory)" {
   class FacultyLoanRule <<ConcreteStrategy>> #FFFFFF;header:166534 {
     - MAX_ACTIVE_LOANS: int = 5
     - LOAN_DURATION_DAYS: int = 30
-    - DAILY_FINE_RATE: double = 0.50
     + getPolicyName(): String
     + getMaxActiveLoans(): int
     + getLoanDurationDays(): int
@@ -245,7 +286,7 @@ package "Strategy Pattern (Compulsory)" {
   }
 }
 
-package "State Pattern (Additional)" {
+package "State Pattern (Additional)" #F8FAFC;line:881337;line.dashed;text:881337 {
   class LibraryResource <<State Context / Model>> #FFFFFF;header:881337 {
     - resourceCode: String
     - title: String
@@ -319,7 +360,7 @@ package "State Pattern (Additional)" {
   }
 }
 
-package "Observer Pattern (Compulsory)" {
+package "Observer Pattern (Compulsory)" #F8FAFC;line:9A3412;line.dashed;text:9A3412 {
   interface CatalogSubject <<Subject>> #FFFFFF;header:9A3412 {
     + registerObserver(observer: CatalogObserver): void
     + removeObserver(observer: CatalogObserver): void
@@ -370,7 +411,7 @@ package "Observer Pattern (Compulsory)" {
   }
 }
 
-package "Iterator Pattern (Additional)" {
+package "Iterator Pattern (Additional)" #F8FAFC;line:334155;line.dashed;text:334155 {
   interface ResourceIterator <<Iterator>> #FFFFFF;header:334155 {
     + hasNext(): boolean
     + next(): LibraryResource
@@ -404,49 +445,49 @@ package "Iterator Pattern (Additional)" {
 }
 
 ' Relationships
-Main ..> CampusLibraryController : wires & runs
-CampusLibraryController "1" --> "1" LibraryModel : asks
-CampusLibraryController "1" --> "1" LibraryView : renders via
-LibraryModel "1" --> "1" CirculationDesk : delegates
-LibraryModel "1" --> "1" ActivityHistoryLogger : reads audit log
-LibraryModel "1" --> "1" PatronAlertService : reads alerts
-CirculationDesk ..> LoanRuleStrategy : creates by role
+Main -right-> CampusLibraryController : wires & runs
+CampusLibraryController "1" -up-> "1" LibraryView : renders via
+CampusLibraryController "1" -right-> "1" LibraryModel : asks
+LibraryModel "1" -right-> "1" CirculationDesk : delegates
+LibraryModel "1" -down-> "1" ActivityHistoryLogger : reads audit log
+LibraryModel "1" -down-> "1" PatronAlertService : reads alerts
 
-CirculationDesk "1" --> "1" LibraryCatalogRepository : queries/persists
-CirculationDesk "1" --> "1" LoanPolicyEngine : enforces policy
-CirculationDesk "1" --> "1" CatalogEventPublisher : publishes events
-CirculationDesk ..> ResourceIterator : iterates
+CirculationDesk "1" -up-> "1" LoanPolicyEngine : enforces policy
+CirculationDesk "1" -right-> "1" LibraryCatalogRepository : queries / persists
+CirculationDesk "1" -down-> "1" CatalogEventPublisher : publishes events
+CirculationDesk .up.> LoanRuleStrategy : creates by role
+CirculationDesk .down.> ResourceIterator : uses
 
-LibraryCatalogRepository "1" *-- "0..*" LibraryResource : stores
-LibraryCatalogRepository "1" *-- "0..*" Patron : stores
-LibraryCatalogRepository "1" *-- "0..*" CheckoutRecord : stores
-LibraryCatalogRepository "1" *-- "0..*" HoldRequest : stores
-LibraryCatalogRepository ..> ResourceIterator : creates
+LibraryCatalogRepository "1" *-up- "0..*" Patron : stores
+LibraryCatalogRepository "1" *-up- "0..*" CheckoutRecord : stores
+LibraryCatalogRepository "1" *-up- "0..*" HoldRequest : stores
+LibraryCatalogRepository "1" *-right- "0..*" LibraryResource : stores
+LibraryCatalogRepository .down.> ResourceIterator : creates
 
-Patron "1" --> "1" PatronRole : role
-LibraryResource "1" --> "1" ResourceCategory : category
-LibraryResource "1" o-- "0..*" HoldRequest : holdQueue
+Patron "1" -right-> "1" PatronRole : role
+LibraryResource "1" -up-> "1" ResourceCategory : category
+LibraryResource "1" o-up- "0..*" HoldRequest : holdQueue
 
-LoanPolicyEngine "1" o-- "0..1" LoanRuleStrategy : strategy
-StudentLoanRule ..|> LoanRuleStrategy
-FacultyLoanRule ..|> LoanRuleStrategy
+LoanPolicyEngine "1" o-left- "0..1" LoanRuleStrategy : strategy
+StudentLoanRule .up.|> LoanRuleStrategy
+FacultyLoanRule .up.|> LoanRuleStrategy
 
-LibraryResource "1" *-- "1" ResourceState : currentState
-OnShelfState ..|> ResourceState
-CheckedOutState ..|> ResourceState
-OnHoldState ..|> ResourceState
-OnShelfState --> "1" LibraryResource : context
-CheckedOutState --> "1" LibraryResource : context
-OnHoldState --> "1" LibraryResource : context
+LibraryResource "1" *-right- "1" ResourceState : currentState
+OnShelfState .up.|> ResourceState
+CheckedOutState .up.|> ResourceState
+OnHoldState .up.|> ResourceState
+OnShelfState -up-> "1" LibraryResource : context
+CheckedOutState -up-> "1" LibraryResource : context
+OnHoldState -up-> "1" LibraryResource : context
 
-CatalogEventPublisher ..|> CatalogSubject
-CatalogEventPublisher "1" o-- "0..*" CatalogObserver : observers
-ActivityHistoryLogger ..|> CatalogObserver
-PatronAlertService ..|> CatalogObserver
-ActivityHistoryLogger --> "1" CatalogSubject : subject
-PatronAlertService --> "1" CatalogSubject : subject
+CatalogEventPublisher .right.|> CatalogSubject
+CatalogEventPublisher "1" o-down- "0..*" CatalogObserver : observers
+ActivityHistoryLogger .right.|> CatalogObserver
+PatronAlertService .right.|> CatalogObserver
+ActivityHistoryLogger -right-> "1" CatalogSubject : subject
+PatronAlertService -right-> "1" CatalogSubject : subject
 
-AvailableResourceIterator ..|> ResourceIterator
-CategoryFilterIterator ..|> ResourceIterator
-AuthorFilterIterator ..|> ResourceIterator
+AvailableResourceIterator .up.|> ResourceIterator
+CategoryFilterIterator .up.|> ResourceIterator
+AuthorFilterIterator .up.|> ResourceIterator
 @enduml
