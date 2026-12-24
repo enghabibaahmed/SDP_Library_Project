@@ -8,5 +8,5 @@ public interface ResourceState {
     void placeHold(HoldRequest request);
     void cancelHold(String patronId);
     String getStatusName();
-    boolean isAvailable();
+    boolean isAvailable(); //true only on the shelf
 }

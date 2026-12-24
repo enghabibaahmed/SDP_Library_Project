@@ -8,16 +8,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
-
+//Context Class
 public class LibraryResource {
-    private final String resourceCode;
-    private final String title;
-    private final String author;
-    private final ResourceCategory category;
-    private ResourceState currentState;
-    private final Deque<HoldRequest> holdQueue;
-    private String currentBorrowerId;
-    private String reservedForPatronId;
+    private final String resourceCode; //not changed
+    private final String title; //not changed
+    private final String author; //not changed
+    private final ResourceCategory category; //not changed
+    private ResourceState currentState; //the item's state now
+    private final Deque<HoldRequest> holdQueue; //the people waiting, same queue object
+    private String currentBorrowerId; //who has the item now or null
+    private String reservedForPatronId; //who it's being kept for or null
 
     public LibraryResource(String resourceCode, String title, String author, ResourceCategory category) {
         if (resourceCode == null || resourceCode.trim().isEmpty()) {
@@ -36,8 +36,8 @@ public class LibraryResource {
         this.title = title.trim();
         this.author = author.trim();
         this.category = category;
-        this.holdQueue = new ArrayDeque<>();
-        this.currentState = new OnShelfState(this);
+        this.holdQueue = new ArrayDeque<>(); //creates an empty queue
+        this.currentState = new OnShelfState(this); //every new item start on the shelf
     }
 
     public void checkout(String patronId) {
@@ -108,28 +108,21 @@ public class LibraryResource {
     }
 
     boolean removeHoldForPatron(String patronId) {
-        List<HoldRequest> remaining = new ArrayList<>();
-        boolean removed = false;
-        while (!holdQueue.isEmpty()) {
-            HoldRequest head = holdQueue.removeFirst();
-            if (!removed && head.getPatronId().equals(patronId)) {
-                head.deactivate();
-                removed = true;
-            } else {
-                remaining.add(head);
+        for (HoldRequest hold : holdQueue) {
+            if (hold.getPatronId().equals(patronId)) {
+                hold.deactivate();
+                holdQueue.remove(hold);
+                return true;
             }
         }
-        for (HoldRequest kept : remaining) {
-            holdQueue.addLast(kept);
-        }
-        return removed;
+        return false;
     }
 
-    HoldRequest pollNextHold() {
+    HoldRequest pollNextHold() { //takes out the first person and returns their request
         return holdQueue.pollFirst();
     }
 
-    boolean hasQueuedHolds() {
+    boolean hasQueuedHolds() { //is anyone waiting?
         return !holdQueue.isEmpty();
     }
 

@@ -1,7 +1,7 @@
 package campuslibrary.state;
 
 import campuslibrary.mvc.model.HoldRequest;
-
+//Concrete State
 public class OnShelfState implements ResourceState {
     private final LibraryResource resource;
 
