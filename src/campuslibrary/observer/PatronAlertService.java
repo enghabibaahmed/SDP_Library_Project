@@ -5,11 +5,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+// Patron-related notifications
 public class PatronAlertService implements CatalogObserver {
     private final CatalogSubject subject;
-    private final List<String> allAlerts;
-    private final List<String> pendingAlerts;
+    private final List<String> allAlerts; // session lifetime counter
+    private final List<String> pendingAlerts; // per-action flush buffer
 
+    // self registering
     public PatronAlertService(CatalogSubject subject) {
         if (subject == null) {
             throw new IllegalArgumentException("CatalogSubject must not be null.");
@@ -35,6 +37,7 @@ public class PatronAlertService implements CatalogObserver {
             String patronId,
             String message,
             LocalDateTime timestamp) {
+        // Must be a patron-specific event to alert
         if (patronId == null || patronId.trim().isEmpty()) {
             return;
         }
@@ -54,7 +57,7 @@ public class PatronAlertService implements CatalogObserver {
         } else if ("HOLD_CANCELLED".equals(eventType)) {
             notice = "NOTICE -> Patron " + patronId + ": Hold cancelled for " + resourceCode
                     + " (" + message + ")";
-        } else {
+        } else { // fallback (default)
             notice = "INFO -> Patron " + patronId + ": " + message;
         }
         allAlerts.add(notice);

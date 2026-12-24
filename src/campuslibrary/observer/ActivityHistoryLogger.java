@@ -11,6 +11,7 @@ public class ActivityHistoryLogger implements CatalogObserver {
     private final CatalogSubject subject;
     private final List<String> entries;
 
+    // self registering
     public ActivityHistoryLogger(CatalogSubject subject) {
         if (subject == null) {
             throw new IllegalArgumentException("CatalogSubject must not be null.");
@@ -20,6 +21,7 @@ public class ActivityHistoryLogger implements CatalogObserver {
         this.subject.registerObserver(this);
     }
 
+    // Option to subscribe/unsubscribe
     public void subscribe() {
         subject.registerObserver(this);
     }
@@ -28,6 +30,7 @@ public class ActivityHistoryLogger implements CatalogObserver {
         subject.removeObserver(this);
     }
 
+    // Null-safe formatting
     @Override
     public void update(
             String eventType,
@@ -43,6 +46,7 @@ public class ActivityHistoryLogger implements CatalogObserver {
         entries.add(entry);
     }
 
+    // provide a read-only view of all entries
     public List<String> getEntries() {
         return Collections.unmodifiableList(entries);
     }
