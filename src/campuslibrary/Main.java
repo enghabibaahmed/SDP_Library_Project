@@ -17,7 +17,7 @@ import campuslibrary.strategy.LoanPolicyEngine;
 import java.time.LocalDate;
 
 public class Main {
-    static void main() {
+    public static void main(String[] args) {
         // 1. Assemble subsystems (Model, Strategy Context, Observer Subject, Concrete Observers, Facade, View, Controller)
         LibraryCatalogRepository repository = new LibraryCatalogRepository();
         LoanPolicyEngine policyEngine = new LoanPolicyEngine();
