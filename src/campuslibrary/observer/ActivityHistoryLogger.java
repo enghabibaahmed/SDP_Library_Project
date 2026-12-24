@@ -11,6 +11,7 @@ public class ActivityHistoryLogger implements CatalogObserver {
     private final CatalogSubject subject;
     private final List<String> entries;
 
+    // self registering
     public ActivityHistoryLogger(CatalogSubject subject) {
         if (subject == null) {
             throw new IllegalArgumentException("CatalogSubject must not be null.");

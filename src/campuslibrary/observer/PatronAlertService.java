@@ -10,6 +10,7 @@ public class PatronAlertService implements CatalogObserver {
     private final List<String> allAlerts;
     private final List<String> pendingAlerts;
 
+    // self registering
     public PatronAlertService(CatalogSubject subject) {
         if (subject == null) {
             throw new IllegalArgumentException("CatalogSubject must not be null.");

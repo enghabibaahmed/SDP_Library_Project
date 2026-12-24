@@ -12,20 +12,18 @@ import campuslibrary.observer.ActivityHistoryLogger;
 import campuslibrary.observer.CatalogEventPublisher;
 import campuslibrary.observer.PatronAlertService;
 import campuslibrary.state.LibraryResource;
-import campuslibrary.strategy.FacultyLoanRule;
 import campuslibrary.strategy.LoanPolicyEngine;
-import campuslibrary.strategy.StudentLoanRule;
 
 import java.time.LocalDate;
 
 public class Main {
-    public static void main(String[] args) {
+    static void main() {
         // 1. Assemble subsystems (Model, Strategy Context, Observer Subject, Concrete Observers, Facade, View, Controller)
         LibraryCatalogRepository repository = new LibraryCatalogRepository();
         LoanPolicyEngine policyEngine = new LoanPolicyEngine();
-        CatalogEventPublisher eventPublisher = new CatalogEventPublisher();
+        CatalogEventPublisher eventPublisher = new CatalogEventPublisher(); // Observer Subject ~e
 
-        ActivityHistoryLogger historyLogger = new ActivityHistoryLogger(eventPublisher);
+        ActivityHistoryLogger historyLogger = new ActivityHistoryLogger(eventPublisher); // Observers ~e
         PatronAlertService alertService = new PatronAlertService(eventPublisher);
 
         CirculationDesk circulationDesk = new CirculationDesk(repository, policyEngine, eventPublisher);
@@ -39,7 +37,7 @@ public class Main {
                 "SMART CAMPUS SERVICES - SCENARIO A: LIBRARY SERVICES",
                 "CSE336s Software Design Patterns (Fall 2026) | 6 Patterns: MVC, Strategy, Observer, State, Iterator, Facade");
 
-        // STEP 1: Seed sample patrons & multi-category catalog resources
+        // STEP 1: Seed sample patrons & multicategory catalog resources
         controller.startSection("STEP 1: Register Patrons & Populate Catalog (MVC + Facade + Observer)");
         controller.handleRegisterPatron(new Patron("PT-101", "Nadia Hassan", PatronRole.STUDENT));
         controller.handleRegisterPatron(new Patron("PT-102", "Prof. Tarek Mansour", PatronRole.FACULTY));
