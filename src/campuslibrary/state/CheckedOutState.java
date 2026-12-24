@@ -13,7 +13,7 @@ public class CheckedOutState implements ResourceState {
     public void checkout(String patronId) {
         throw new IllegalStateException(
                 "Cannot check out " + resource.getResourceCode()
-                        + ": currently CHECKED_OUT by patron " + resource.getCurrentBorrowerId() + ".");
+                        + ": currently CHECKED_OUT by patron " + resource.getCurrentBorrowerId()+".");
     }
 
     @Override
