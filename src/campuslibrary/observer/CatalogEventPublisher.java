@@ -40,7 +40,8 @@ public class CatalogEventPublisher implements CatalogSubject {
     // Push event to all observers
     @Override
     public void notifyObservers() {
-        for (CatalogObserver observer : observers) {
+        // iterate over a copy of observers to avoid ConcurrentModificationException (calling unsubscribe inside update)
+        for (CatalogObserver observer : List.copyOf(observers)) {
             observer.update(
                     latestEventType,
                     latestResourceCode,
