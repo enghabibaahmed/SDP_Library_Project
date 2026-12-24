@@ -113,7 +113,7 @@ public class Main {
 
         // STEP 6: Observer dynamic unsubscribe, duplicate/null guard, and re-subscribe
         controller.startSection("STEP 6: Observer Pattern - Guards, Unsubscribe & Re-Subscribe");
-        // Main tests subscriptions directly through the Subject interface (as in Lab 04)
+        // Main tests subscriptions directly through the Subject interface
         try {
             eventPublisher.registerObserver(alertService);
         } catch (IllegalArgumentException ex) {

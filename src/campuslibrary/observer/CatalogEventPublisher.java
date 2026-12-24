@@ -16,6 +16,7 @@ public class CatalogEventPublisher implements CatalogSubject {
         this.observers = new ArrayList<>();
     }
 
+    // Register: rejects null and duplicates
     @Override
     public void registerObserver(CatalogObserver observer) {
         if (observer == null) {
@@ -27,6 +28,7 @@ public class CatalogEventPublisher implements CatalogSubject {
         observers.add(observer);
     }
 
+    // Remove: rejects null
     @Override
     public void removeObserver(CatalogObserver observer) {
         if (observer == null) {
@@ -35,6 +37,7 @@ public class CatalogEventPublisher implements CatalogSubject {
         observers.remove(observer);
     }
 
+    // Push event to all observers
     @Override
     public void notifyObservers() {
         for (CatalogObserver observer : observers) {
@@ -46,7 +49,7 @@ public class CatalogEventPublisher implements CatalogSubject {
                     latestTimestamp);
         }
     }
-
+    
     public void publishEvent(String eventType, String resourceCode, String patronId, String message) {
         if (eventType == null || eventType.trim().isEmpty()) {
             throw new IllegalArgumentException("Event type must not be empty.");
