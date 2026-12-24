@@ -62,28 +62,5 @@ public class CatalogEventPublisher implements CatalogSubject {
         this.latestTimestamp = LocalDateTime.now();
         notifyObservers();
     }
-
-    public int getObserverCount() {
-        return observers.size();
-    }
-
-    public String getLatestEventType() {
-        return latestEventType;
-    }
-
-    public String getLatestResourceCode() {
-        return latestResourceCode;
-    }
-
-    public String getLatestPatronId() {
-        return latestPatronId;
-    }
-
-    public String getLatestMessage() {
-        return latestMessage;
-    }
-
-    public LocalDateTime getLatestTimestamp() {
-        return latestTimestamp;
-    }
+    
 }

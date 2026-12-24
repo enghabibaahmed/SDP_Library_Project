@@ -76,6 +76,7 @@ public class Main {
 
         // STEP 4: State Pattern - Invalid operations clearly rejected
         controller.startSection("STEP 4: State Pattern - Reject Invalid State Operations");
+
         // Borrowing already checked-out item (BK-201 is CHECKED_OUT by PT-101)
         controller.handleCheckout("PT-103", "BK-201", today);
         // Returning item that is currently ON_SHELF (MD-401)
